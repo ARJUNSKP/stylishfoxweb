@@ -33,6 +33,7 @@ export interface WhatsAppCheckoutParams {
   customer?: WhatsAppCheckoutCustomer;
   address?: WhatsAppCheckoutAddress;
   whatsappNumber?: string;
+  isGiftWrap?: boolean;
 }
 
 export const DEFAULT_STORE_WHATSAPP = '918086388058';
@@ -46,6 +47,7 @@ export function createWhatsAppOrderUrl({
   customer,
   address,
   whatsappNumber,
+  isGiftWrap = false,
 }: WhatsAppCheckoutParams): string {
   const targetNumber = (
     whatsappNumber ||
@@ -73,7 +75,14 @@ export function createWhatsAppOrderUrl({
     text += `• Applied Discount: -₹ ${discount.toLocaleString()}\n`;
   }
   text += `• Shipping Charges: ${shipping === 0 ? 'FREE' : `₹ ${shipping}`}\n`;
+  if (isGiftWrap) {
+    text += `• Gift Wrap Packaging: +₹ 100 🎁\n`;
+  }
   text += `*★ FINAL AMOUNT: ₹ ${grandTotal.toLocaleString()}*\n\n`;
+
+  if (isGiftWrap) {
+    text += `🎁 *SPECIAL PACKAGING REQUEST:* Please include premium gift wrap packaging (+₹ 100) with this order.\n\n`;
+  }
 
   if (customer && (customer.firstName || customer.contactNumber || customer.whatsappNumber)) {
     text += `━━━━━━━━━━━━━━━━━━━━\n`;

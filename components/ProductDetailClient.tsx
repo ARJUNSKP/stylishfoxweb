@@ -14,6 +14,7 @@ import {
   Share2,
   Check,
   MessageCircle,
+  Gift,
 } from 'lucide-react';
 import { Product, getAllProducts } from '@/data/products';
 import { useCart } from '@/context/CartContext';
@@ -97,6 +98,9 @@ export default function ProductDetailClient({
 
   // State for quantity
   const [quantity, setQuantity] = useState<number>(1);
+
+  // Gift wrap packaging state
+  const [isGiftWrap, setIsGiftWrap] = useState(false);
 
   // Added to cart feedback state
   const [isAdded, setIsAdded] = useState(false);
@@ -365,7 +369,8 @@ export default function ProductDetailClient({
     const freeShippingThreshold = Number(settings?.freeShippingThreshold) || 2000;
     const shippingFee = Number(settings?.shippingFee) || 149;
     const instantShipping = itemTotalAmount >= freeShippingThreshold ? 0 : shippingFee;
-    const instantFinalAmount = itemTotalAmount + instantShipping;
+    const giftWrapFee = isGiftWrap ? 100 : 0;
+    const instantFinalAmount = itemTotalAmount + instantShipping + giftWrapFee;
 
     const url = createWhatsAppOrderUrl({
       items: [
@@ -400,6 +405,7 @@ export default function ProductDetailClient({
           }
         : undefined,
       whatsappNumber: settings?.whatsappNumber,
+      isGiftWrap,
     });
 
     if (typeof window !== 'undefined') {
@@ -748,7 +754,7 @@ export default function ProductDetailClient({
                 ""
               ) : (
                 <span className="text-[10px] sm:text-[11px] text-emerald-400 font-semibold">
-                  ✓ Ready for immediate dispatch
+                  Ready for immediate dispatch
                 </span>
               )}
             </div>
@@ -802,6 +808,40 @@ export default function ProductDetailClient({
                 )}
               </div>
             </div>
+
+            {/* Gift Wrap Checkbox Option */}
+            {!isOutOfStock && (
+              <label className="mt-3 flex items-center justify-between gap-3 p-3 bg-zinc-900/70 hover:bg-zinc-900 border border-zinc-800 hover:border-zinc-700 rounded-lg cursor-pointer transition-colors group">
+                <div className="flex items-center gap-2.5">
+                  <div
+                    className={`w-7 h-7 rounded-md flex items-center justify-center transition-colors ${
+                      isGiftWrap
+                        ? 'bg-[#fef08a]/20 text-[#fef08a] border border-[#fef08a]/40'
+                        : 'bg-zinc-800 text-zinc-400'
+                    }`}
+                  >
+                    <Gift className="w-3.5 h-3.5" />
+                  </div>
+                  <div>
+                    <span className="text-xs font-bold text-white flex items-center gap-1.5">
+                      Gift Wrap
+                      <span className="text-[10px] font-extrabold text-[#fef08a] bg-[#fef08a]/10 px-1.5 py-0.2 rounded border border-[#fef08a]/20">
+                        +₹ 100
+                      </span>
+                    </span>
+                    <span className="block text-[10px] text-zinc-400">
+                      Add premium gift packaging for this item
+                    </span>
+                  </div>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={isGiftWrap}
+                  onChange={(e) => setIsGiftWrap(e.target.checked)}
+                  className="w-4 h-4 rounded border-zinc-700 bg-zinc-800 text-[#fef08a] focus:ring-0 focus:ring-offset-0 cursor-pointer accent-[#fef08a]"
+                />
+              </label>
+            )}
           </div>
 
           {/* Action CTAs */}

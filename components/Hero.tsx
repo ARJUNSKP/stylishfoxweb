@@ -3,15 +3,10 @@ import React, { useState, useEffect } from 'react';
 import { fetchActiveCarousel, formatProductImageUrl, CarouselItem } from '@/utils/api';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
-const fallbackBannerImages = [
-  "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&q=80&w=2000",
-  "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&q=80&w=2000",
-  "https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&q=80&w=2000"
-];
-
 export default function Hero() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [carouselData, setCarouselData] = useState<CarouselItem | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   const hasFetchedRef = React.useRef(false);
 
@@ -25,13 +20,16 @@ export default function Hero() {
           setCarouselData(data);
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        setIsLoading(false);
+      });
   }, []);
 
   const bannerImages =
     carouselData && carouselData.images && carouselData.images.length > 0
       ? carouselData.images.map((img) => formatProductImageUrl(img))
-      : fallbackBannerImages;
+      : [];
 
   useEffect(() => {
     if (bannerImages.length <= 1) return;
@@ -50,6 +48,36 @@ export default function Hero() {
     e.stopPropagation();
     setCurrentIndex((prev) => (prev + 1) % bannerImages.length);
   };
+
+  // Skeleton loading state while active carousel is being fetched
+  if (isLoading) {
+    return (
+      <section className="relative w-full h-[50vh] md:h-[70vh] bg-zinc-950 flex items-center justify-center overflow-hidden border-b border-zinc-900">
+        <div className="absolute inset-0 w-full h-full animate-pulse bg-gradient-to-r from-zinc-900 via-zinc-800/60 to-zinc-900" />
+        
+        {/* Skeleton content placeholder */}
+        <div className="absolute inset-0 flex flex-col justify-end p-6 md:p-12 pointer-events-none">
+          <div className="max-w-xl space-y-3">
+            <div className="w-28 h-5 rounded-full bg-zinc-800 animate-pulse" />
+            <div className="w-3/4 h-8 md:h-12 rounded-lg bg-zinc-800 animate-pulse" />
+            <div className="w-1/2 h-4 rounded bg-zinc-850 animate-pulse" />
+          </div>
+        </div>
+
+        {/* Skeleton dots placeholder */}
+        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-2">
+          <div className="w-8 h-2 rounded-full bg-zinc-700/80 animate-pulse" />
+          <div className="w-2 h-2 rounded-full bg-zinc-800 animate-pulse" />
+          <div className="w-2 h-2 rounded-full bg-zinc-800 animate-pulse" />
+        </div>
+      </section>
+    );
+  }
+
+  // If loading finished and no carousel images configured, don't show dummy images
+  if (bannerImages.length === 0) {
+    return null;
+  }
 
   return (
     <section className="relative w-full h-[50vh] md:h-[70vh] bg-black flex items-center justify-center overflow-hidden group">

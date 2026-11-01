@@ -1,6 +1,7 @@
 import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { ShieldCheck, Truck, RotateCcw, MessageCircle } from 'lucide-react';
 
 export default function Footer() {
   return (
@@ -24,8 +25,18 @@ export default function Footer() {
               Mattakkara, Kottayam<br />
               Kerala 686564, India
             </p>
-            <p className="text-gray-300 pt-1"><strong>Email:</strong> support@stylishfox.com</p>
-            <p className="text-gray-300"><strong>Phone:</strong> +1 (800) 123-4567</p>
+            <p className="text-gray-300 pt-1">
+              <strong>Email:</strong>{' '}
+              <a href="mailto:Stylishfoxofficial@gmail.com" className="hover:text-[#fef08a] transition-colors">
+                Stylishfoxofficial@gmail.com
+              </a>
+            </p>
+            <p className="text-gray-300">
+              <strong>Phone:</strong>{' '}
+              <a href="tel:+917012067285" className="hover:text-[#fef08a] transition-colors">
+                +91 7012067285
+              </a>
+            </p>
           </div>
         </div>
 
@@ -52,28 +63,55 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Newsletter */}
+        {/* Brand Highlights & Promises */}
         <div className="space-y-4">
-          <h4 className="text-white font-bold tracking-wider">NEWSLETTER</h4>
-          <p className="text-sm text-gray-400 leading-relaxed">
-            Subscribe to get special offers, free giveaways, and once-in-a-lifetime deals.
+          <h4 className="text-white font-bold tracking-wider">WHY STYLISH FOX</h4>
+          <p className="text-xs text-zinc-400 leading-relaxed">
+            Engineered for uncompromising everyday comfort and heavyweight aesthetics.
           </p>
-          <div className="flex flex-col gap-3 pt-2">
-            <input 
-              type="email" 
-              placeholder="Enter your email" 
-              className="bg-[#111] border border-gray-700 text-white px-4 py-3 text-sm focus:outline-none focus:border-[#fef08a] transition-colors w-full"
-            />
-            <button className="bg-[#fef08a] text-black font-bold py-3 px-4 text-sm hover:bg-white transition-colors w-full tracking-wider">
-              SUBSCRIBE
-            </button>
+          <div className="space-y-3 pt-1">
+            <div className="flex items-start gap-2.5">
+              <ShieldCheck className="w-4 h-4 text-[#fef08a] shrink-0 mt-0.5" />
+              <div>
+                <p className="text-xs font-semibold text-white">100% Combed Cotton</p>
+                <p className="text-[11px] text-zinc-400">240+ GSM pre-shrunk heavyweight fabric</p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-2.5">
+              <Truck className="w-4 h-4 text-[#fef08a] shrink-0 mt-0.5" />
+              <div>
+                <p className="text-xs font-semibold text-white">Express Delivery</p>
+                <p className="text-[11px] text-zinc-400">Fast doorstep shipping across India</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-2.5">
+              <MessageCircle className="w-4 h-4 text-[#fef08a] shrink-0 mt-0.5" />
+              <div>
+                <p className="text-xs font-semibold text-white">WhatsApp Assistance</p>
+                <p className="text-[11px] text-zinc-400">Instant order queries and direct support</p>
+              </div>
+            </div>
           </div>
         </div>
 
       </div>
       
-      <div className="w-full border-t border-gray-800 mt-16 pt-8 text-center text-xs text-gray-500">
-        &copy; 2026 Stylish Fox. All rights reserved.
+      <div className="w-full border-t border-gray-800 mt-16 pt-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-500">
+        <div>
+          &copy; {new Date().getFullYear()} Stylish Fox. All rights reserved.
+        </div>
+        <div>
+          <span>Developed &amp; Designed by </span>
+          <a
+            href=""
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-gray-300 hover:text-[#fef08a] transition-colors font-medium underline underline-offset-4 decoration-zinc-700 hover:decoration-[#fef08a]"
+          >
+            Arjun
+          </a>
+        </div>
       </div>
     </footer>
   );

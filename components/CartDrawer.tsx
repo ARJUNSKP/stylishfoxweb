@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
-import { X, Plus, Minus, Trash2, ShoppingBag, ShieldCheck, Sparkles, MessageCircle, AlertCircle } from 'lucide-react';
+import { X, Plus, Minus, Trash2, ShoppingBag, ShieldCheck, Sparkles, MessageCircle, AlertCircle, Gift } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useProfile } from '@/context/ProfileContext';
 import { useSettings } from '@/context/SettingsContext';
@@ -25,6 +25,7 @@ export default function CartDrawer() {
     clearCart,
   } = useCart();
   const { settings } = useSettings();
+  const [isGiftWrap, setIsGiftWrap] = useState(false);
 
   const {
     profile,
@@ -57,6 +58,9 @@ export default function CartDrawer() {
 
   if (!isCartOpen) return null;
 
+  const giftWrapFee = isGiftWrap ? 100 : 0;
+  const finalCartTotal = grandTotal + giftWrapFee;
+
   const selectedAddress = addresses.find((a) => a.id === selectedAddressId) || addresses[0];
 
   const whatsappCartUrl = createWhatsAppOrderUrl({
@@ -70,7 +74,7 @@ export default function CartDrawer() {
     subtotal,
     discount,
     shipping,
-    grandTotal,
+    grandTotal: finalCartTotal,
     customer: {
       firstName: profile.firstName,
       lastName: profile.lastName,
@@ -90,6 +94,7 @@ export default function CartDrawer() {
         }
       : undefined,
     whatsappNumber: settings?.whatsappNumber,
+    isGiftWrap,
   });
 
   const handleCheckoutWhatsApp = (e: React.MouseEvent) => {
@@ -280,11 +285,45 @@ export default function CartDrawer() {
                     )}
                   </span>
                 </div>
+                {isGiftWrap && (
+                  <div className="flex justify-between text-[#fef08a]">
+                    <span>Gift Wrap Packaging</span>
+                    <span className="font-semibold">+ ₹ 100</span>
+                  </div>
+                )}
                 <div className="flex justify-between text-sm font-extrabold text-white pt-2 border-t border-zinc-800">
                   <span>Total Amount</span>
-                  <span className="text-[#fef08a] text-base">₹ {grandTotal.toLocaleString()}</span>
+                  <span className="text-[#fef08a] text-base">₹ {finalCartTotal.toLocaleString()}</span>
                 </div>
               </div>
+
+              {/* Gift Wrap Option */}
+              <label className="flex items-center justify-between gap-3 p-2.5 sm:p-3 bg-zinc-900/80 hover:bg-zinc-900 border border-zinc-800 hover:border-zinc-700 rounded-xl cursor-pointer transition-colors group">
+                <div className="flex items-center gap-2.5">
+                  <div className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${
+                    isGiftWrap ? 'bg-[#fef08a]/20 text-[#fef08a] border border-[#fef08a]/40' : 'bg-zinc-800 text-zinc-400'
+                  }`}>
+                    <Gift className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <span className="text-xs font-bold text-white flex items-center gap-1.5">
+                      Gift Wrap
+                      <span className="text-[10px] font-extrabold text-[#fef08a] bg-[#fef08a]/10 px-1.5 py-0.2 rounded border border-[#fef08a]/20">
+                        +₹ 100
+                      </span>
+                    </span>
+                    <span className="block text-[10px] text-zinc-400">
+                      Add premium gift packaging with this order
+                    </span>
+                  </div>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={isGiftWrap}
+                  onChange={(e) => setIsGiftWrap(e.target.checked)}
+                  className="w-4 h-4 rounded border-zinc-700 bg-zinc-800 text-[#fef08a] focus:ring-0 focus:ring-offset-0 cursor-pointer accent-[#fef08a]"
+                />
+              </label>
 
               {/* WhatsApp Prerequisites Validation Status */}
               {!isAuthenticated ? (
@@ -360,7 +399,7 @@ export default function CartDrawer() {
                 className="w-full py-4 bg-[#25D366] hover:bg-[#1ebd59] text-black font-black text-xs uppercase tracking-widest transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg hover:shadow-green-500/20 active:scale-[0.99] rounded text-center"
               >
                 <MessageCircle className="w-4 h-4 fill-black" />
-                <span>Checkout WhatsApp • ₹ {grandTotal.toLocaleString()}</span>
+                <span>Checkout WhatsApp • ₹ {finalCartTotal.toLocaleString()}</span>
               </button>
 
               <div className="flex items-center justify-center gap-2 text-[11px] text-zinc-500 pt-1">

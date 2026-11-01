@@ -224,17 +224,15 @@ export const productsData: Product[] = [
   // }
 ];
 
-// Generate products array matching ProductGrid indices (40 products)
+// Return configured products array or empty list if no mock data
 export const getAllProducts = (): (Product & { gridId: number })[] => {
-  return Array.from({ length: 40 }).map((_, i) => {
-    const base = productsData[i % productsData.length];
-    return {
-      ...base,
-      id: i + 1,
-      gridId: i + 1,
-      isNew: i < 8 ? (i % 2 === 0) : false
-    };
-  });
+  if (!productsData || productsData.length === 0) {
+    return [];
+  }
+  return productsData.map((item, i) => ({
+    ...item,
+    gridId: i + 1,
+  }));
 };
 
 export const getProductById = (id: number | string): (Product & { gridId?: number }) | null => {
