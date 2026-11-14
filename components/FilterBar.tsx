@@ -1,6 +1,7 @@
 "use client";
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { SlidersHorizontal, ChevronDown, X } from 'lucide-react';
+import { fetchCategories } from '@/utils/api';
 
 interface FilterBarProps {
   selectedFilter?: string | null;
@@ -10,6 +11,19 @@ interface FilterBarProps {
   searchQuery?: string;
   onClearSearch?: () => void;
 }
+
+const DEFAULT_FILTER_OPTIONS = [
+  "All",
+  "Men's Collection",
+  "Women's Collection",
+  "Footwear & Sneakers",
+  "Accessories",
+  "T-Shirt",
+  "Shirt",
+  "Hoodie",
+  "Jacket",
+  "Pants & Cargo",
+];
 
 export default function FilterBar({
   selectedFilter: controlledFilter,
@@ -23,22 +37,29 @@ export default function FilterBar({
   const [isSortOpen, setIsSortOpen] = useState(false);
   const [internalFilter, setInternalFilter] = useState<string | null>(null);
   const [internalSort, setInternalSort] = useState("POPULARITY");
+  const [categoriesList, setCategoriesList] = useState<string[]>(DEFAULT_FILTER_OPTIONS);
 
   const selectedFilter = controlledFilter !== undefined ? controlledFilter : internalFilter;
   const selectedSort = controlledSort !== undefined ? controlledSort : internalSort;
 
-  const filterOptions = [
-    "All",
-    "Men's Collection",
-    "Women's Collection",
-    "Footwear & Sneakers",
-    "Accessories",
-    "T-Shirt",
-    "Shirt",
-    "Hoodie",
-    "Jacket",
-    "Pants & Cargo",
-  ];
+  // Fetch categories once on mount with caching and deduplication
+  useEffect(() => {
+    let isMounted = true;
+    fetchCategories().then((items) => {
+      if (!isMounted) return;
+      if (items && items.length > 0) {
+        const names = items.map((c) => c.name);
+        // Combine with 'All' at the beginning
+        setCategoriesList(['All', ...names]);
+      }
+    });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const filterOptions = categoriesList;
   const sortOptions = ["POPULARITY", "ASCENDING (A-Z)", "DESCENDING (Z-A)", "PRICE: LOW TO HIGH", "PRICE: HIGH TO LOW"];
 
   const handleSelect = (opt: string) => {

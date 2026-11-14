@@ -2917,7 +2917,7 @@ export default function AdminDashboardPage() {
                     {activeModal === 'CATEGORY' && 'View and register product categories'}
                     {activeModal === 'COLORS' && 'Manage streetwear color codes & variants'}
                     {activeModal === 'SIZE' && 'Manage apparel size codes and order'}
-                    {activeModal === 'CAROUSEL' && 'Manage storefront homepage banner sliders and R2 imagery'}
+                    {activeModal === 'CAROUSEL' && 'Manage storefront homepage banner sliders and imagery'}
                     {activeModal === 'SETTINGS' && 'Configuration'}
                   </p>
                 </div>
@@ -3313,7 +3313,7 @@ export default function AdminDashboardPage() {
                           Click to select image file from your device
                         </span>
                         <span className="text-[10px] text-zinc-500 mt-0.5">
-                          PNG, JPG, WEBP, or GIF • Strict 5 MB limit • Uploads to Cloudflare R2 when you click Save Product
+                          PNG, JPG, WEBP, or GIF • Strict 5 MB limit • Saved when you click Save Product
                         </span>
                       </label>
                     </div>
@@ -3353,7 +3353,7 @@ export default function AdminDashboardPage() {
                               </button>
                             </div>
                             <span className="absolute bottom-1 left-1 bg-black/80 px-1.5 py-0.5 rounded text-[9px] font-mono text-[#fef08a] border border-[#fef08a]/20">
-                              #{idx + 1} • {imgUrl.startsWith('blob:') ? 'Ready for R2' : 'R2'}
+                              #{idx + 1} • {imgUrl.startsWith('blob:') ? 'Pending' : 'Uploaded'}
                             </span>
                           </div>
                         ))}
@@ -3578,9 +3578,6 @@ export default function AdminDashboardPage() {
                         {variantForm.productTagline}
                       </span>
                       <div className="flex items-center gap-2 mt-1">
-                        <span className="text-[10px] text-zinc-500 font-mono truncate">
-                          ID: {variantForm.variantId || 'Unsaved'}
-                        </span>
                         {variantForm.sku && (
                           <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-zinc-800 text-zinc-300 border border-zinc-700 flex items-center gap-1">
                             <Lock className="w-2.5 h-2.5 text-zinc-400" />
@@ -3957,7 +3954,7 @@ export default function AdminDashboardPage() {
                         Select Variant Image from device
                       </span>
                       <span className="text-[10px] text-zinc-500 mt-0.5">
-                        PNG, JPG, WEBP, or GIF (Max 5 MB) • Uploads to Cloudflare R2 when you click Save
+                        PNG, JPG, WEBP, or GIF (Max 5 MB) • Saved when you click Save
                       </span>
                     </label>
                   </div>
@@ -3995,7 +3992,7 @@ export default function AdminDashboardPage() {
                             <X className="w-3 h-3" />
                           </button>
                           <span className="absolute bottom-1 left-1 px-1 py-0.2 rounded bg-black/70 text-[9px] font-mono text-[#fef08a]">
-                            #{idx + 1} {img.startsWith('blob:') ? '• Ready' : '• R2'}
+                            #{idx + 1} {img.startsWith('blob:') ? '• Pending' : '• Uploaded'}
                           </span>
                         </div>
                       ))}
@@ -4378,7 +4375,7 @@ export default function AdminDashboardPage() {
                     <div className="p-8 text-center bg-zinc-900/40 border border-zinc-800/80 rounded-2xl">
                       <Sliders className="w-8 h-8 text-zinc-600 mx-auto mb-2" />
                       <p className="text-xs text-zinc-400 font-medium">No custom carousels created yet.</p>
-                      <p className="text-[11px] text-zinc-500 mt-0.5">Click &quot;Add New Carousel&quot; to upload high-resolution banner images to Cloudflare R2.</p>
+                      <p className="text-[11px] text-zinc-500 mt-0.5">Click &quot;Add New Carousel&quot; to upload high-resolution banner images.</p>
                     </div>
                   ) : (
                     rawCarousels.map((c) => (
@@ -4498,7 +4495,7 @@ export default function AdminDashboardPage() {
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-black uppercase tracking-wider text-white flex items-center gap-1.5">
                         <UploadCloud className="w-4 h-4 text-[#fef08a]" />
-                        <span>Add New Banner Carousel (Cloudflare R2)</span>
+                        <span>Add New Banner Carousel</span>
                       </span>
                       <label className="flex items-center gap-2 cursor-pointer">
                         <input
@@ -4651,7 +4648,7 @@ export default function AdminDashboardPage() {
                           Select Banner Images to Upload
                         </span>
                         <span className="text-[11px] text-zinc-400">
-                          Multiple files supported • Max 5 MB each • Automatically saved to Cloudflare R2 (/carousels)
+                          Multiple files supported • Max 5 MB each • Automatically saved
                         </span>
                       </button>
                     </div>
@@ -4665,12 +4662,12 @@ export default function AdminDashboardPage() {
                       {isSubmitting ? (
                         <>
                           <Loader2 className="w-4 h-4 animate-spin text-black" />
-                          <span>Uploading &amp; Saving Carousel to R2...</span>
+                          <span>Uploading &amp; Saving Carousel...</span>
                         </>
                       ) : (
                         <>
                           <Check className="w-4 h-4 text-black" />
-                          <span>Save Carousel &amp; Upload to R2</span>
+                          <span>Save Carousel</span>
                         </>
                       )}
                     </button>
@@ -4915,10 +4912,10 @@ export default function AdminDashboardPage() {
               </div>
               <div className="flex-1 min-w-0">
                 <h3 className="text-base font-bold text-white tracking-tight">
-                  Delete Image from Cloudflare R2?
+                  Delete Image?
                 </h3>
                 <p className="text-xs text-zinc-400 mt-1">
-                  This image will be permanently deleted from Cloudflare R2 bucket storage and removed from this product variant.
+                  This image will be permanently deleted and removed from this product variant.
                 </p>
               </div>
               <button
@@ -4953,7 +4950,7 @@ export default function AdminDashboardPage() {
               </div>
               <div className="flex-1 min-w-0 text-left">
                 <span className="inline-block px-1.5 py-0.5 rounded bg-red-500/10 border border-red-500/20 text-red-400 font-mono text-[10px] font-bold uppercase mb-1">
-                  R2 Asset
+                  Asset
                 </span>
                 <p className="text-[11px] text-zinc-400 font-mono truncate">
                   {imageToDelete.url.startsWith('blob:')
@@ -4985,12 +4982,12 @@ export default function AdminDashboardPage() {
                 {isDeletingImage ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Deleting from R2...</span>
+                    <span>Deleting...</span>
                   </>
                 ) : (
                   <>
                     <Trash2 className="w-4 h-4" />
-                    <span>Yes, Delete from R2</span>
+                    <span>Yes, Delete</span>
                   </>
                 )}
               </button>
@@ -5010,10 +5007,10 @@ export default function AdminDashboardPage() {
               </div>
               <div className="flex-1 min-w-0">
                 <h3 className="text-base font-bold text-white tracking-tight">
-                  Delete Carousel from Cloudflare R2?
+                  Delete Carousel?
                 </h3>
                 <p className="text-xs text-zinc-400 mt-1 leading-relaxed">
-                  This carousel and all its images will be permanently deleted from Cloudflare R2 bucket storage.
+                  This carousel and all its images will be permanently deleted.
                 </p>
               </div>
               <button
@@ -5047,7 +5044,7 @@ export default function AdminDashboardPage() {
               </div>
               <div className="flex-1 min-w-0 text-left">
                 <span className="inline-block px-1.5 py-0.5 rounded bg-red-500/10 border border-red-500/20 text-red-400 font-mono text-[10px] font-bold uppercase mb-1">
-                  R2 ASSET
+                  BANNER ASSET
                 </span>
                 <p className="text-[11px] text-zinc-400 font-mono truncate">
                   {carouselToDelete.title} ({carouselToDelete.images?.length || 0} images)
@@ -5105,7 +5102,7 @@ export default function AdminDashboardPage() {
                   Delete Variant from Inventory?
                 </h3>
                 <p className="text-xs text-zinc-400 mt-1 leading-relaxed">
-                  This variant and its associated image files will be permanently deleted from database and Cloudflare R2 bucket.
+                  This variant and its associated image files will be permanently deleted from database.
                 </p>
               </div>
               <button
@@ -5219,7 +5216,7 @@ export default function AdminDashboardPage() {
                   Delete Entire Product &amp; Variants?
                 </h3>
                 <p className="text-xs text-zinc-400 mt-1 leading-relaxed">
-                  This will permanently delete this product, all {productToDelete.variantCount || 0} variant(s), and purge all imagery from Cloudflare R2 bucket.
+                  This will permanently delete this product, all {productToDelete.variantCount || 0} variant(s), and purge all imagery.
                 </p>
               </div>
               <button

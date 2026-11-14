@@ -24,9 +24,14 @@ function getProductCategoryString(product: Product): string {
 
 function matchesCategory(product: Product, category: string): boolean {
   if (!category || category === 'All') return true;
-  const cat = category.toLowerCase();
-  const prodCat = getProductCategoryString(product).toLowerCase();
-  const prodName = product.name.toLowerCase();
+  const cat = category.toLowerCase().trim();
+  const prodCat = getProductCategoryString(product).toLowerCase().trim();
+  const prodName = product.name.toLowerCase().trim();
+
+  // Direct match with category name or slug
+  if (prodCat === cat || prodCat.includes(cat) || cat.includes(prodCat)) {
+    return true;
+  }
 
   if (cat.includes("men's") || cat === 'men') {
     return prodCat.includes('men') || prodName.includes('men');
@@ -55,7 +60,7 @@ function matchesCategory(product: Product, category: string): boolean {
   if (cat.includes('pants') || cat.includes('cargo')) {
     return prodName.includes('pants') || prodName.includes('cargo') || prodName.includes('jeans') || prodName.includes('trousers');
   }
-  return true;
+  return false;
 }
 
 function matchesSearch(product: Product, query: string): boolean {

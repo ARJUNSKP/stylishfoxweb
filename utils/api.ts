@@ -805,7 +805,52 @@ export async function deleteUserAddress(token: string, index: number) {
 }
 
 /**
- * Fetch all categories from backend
+ * Fetch all categories from backend with in-memory caching and deduplication
+ */
+export async function fetchCategories(): Promise<{ id: string; name: string; slug: string; description?: string }[]> {
+  const cacheKey = 'categories:all';
+  const isBrowser = typeof window !== 'undefined';
+
+  if (isBrowser) {
+    const cached = apiCache.get(cacheKey);
+    if (cached && performance.now() - cached.timestamp < CACHE_TTL_MS) {
+      return cached.data;
+    }
+    if (inFlightRequests.has(cacheKey)) {
+      return inFlightRequests.get(cacheKey)!;
+    }
+  }
+
+  const fetchPromise = (async () => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/categories`);
+      if (res.ok) {
+        const json = await res.json().catch(() => ({}));
+        if (json.success && Array.isArray(json.data)) {
+          if (isBrowser) {
+            apiCache.set(cacheKey, { data: json.data, timestamp: performance.now() });
+          }
+          return json.data;
+        }
+      }
+      return [];
+    } catch {
+      return [];
+    } finally {
+      if (isBrowser) {
+        inFlightRequests.delete(cacheKey);
+      }
+    }
+  })();
+
+  if (isBrowser) {
+    inFlightRequests.set(cacheKey, fetchPromise);
+  }
+  return fetchPromise;
+}
+
+/**
+ * Fetch all categories from backend (Admin / uncached)
  */
 export async function fetchAdminCategories() {
   try {
