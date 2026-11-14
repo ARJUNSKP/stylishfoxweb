@@ -5,7 +5,7 @@ import TopBanner from '@/components/TopBanner';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import FloatingIcons from '@/components/FloatingIcons';
-import { ShieldCheck, Sparkles, Flame, ArrowRight, HeartHandshake } from 'lucide-react';
+import { ShieldCheck, Sparkles, Layers, ArrowRight, Handshake } from 'lucide-react';
 
 export const metadata: Metadata = {
   title: 'About Us | Stylish Fox',
@@ -58,33 +58,33 @@ export default function AboutPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="bg-zinc-900/90 border border-zinc-800 p-6 rounded-xl space-y-3">
-              <Flame className="w-6 h-6 text-[#fef08a]" />
-              <h3 className="font-bold text-white text-sm uppercase">Heavyweight GSM</h3>
+              <Layers className="w-6 h-6 text-[#fef08a]" />
+              <h3 className="font-bold text-white text-sm uppercase">QUALITY FABRICS</h3>
               <p className="text-xs text-zinc-400 leading-relaxed">
-                Premium 220–280 GSM combed cotton engineered for structural drape.
+                Carefully selected cotton, rayon, blends and more.
               </p>
             </div>
             <div className="bg-zinc-900/90 border border-zinc-800 p-6 rounded-xl space-y-3">
               <ShieldCheck className="w-6 h-6 text-[#fef08a]" />
-              <h3 className="font-bold text-white text-sm uppercase">Zero Compromise</h3>
+              <h3 className="font-bold text-white text-sm uppercase">QUALITY FINISHING</h3>
               <p className="text-xs text-zinc-400 leading-relaxed">
-                Reinforced stitching, ribbed collars, and pre-shrunk fabrication.
+                Attention to stitching, fit, comfort and durability.
               </p>
             </div>
             <div className="bg-zinc-900/90 border border-zinc-800 p-6 rounded-xl space-y-3">
               <Sparkles className="w-6 h-6 text-[#fef08a]" />
-              <h3 className="font-bold text-white text-sm uppercase">Curated Drops</h3>
+              <h3 className="font-bold text-white text-sm uppercase">THOUGHTFUL COLLECTIONS</h3>
               <p className="text-xs text-zinc-400 leading-relaxed">
-                Small-batch runs focused on quality control and distinctive colors.
+                Distinctive styles and carefully curated seasonal drops.
               </p>
             </div>
             <div className="bg-zinc-900/90 border border-zinc-800 p-6 rounded-xl space-y-3">
-              <HeartHandshake className="w-6 h-6 text-[#fef08a]" />
-              <h3 className="font-bold text-white text-sm uppercase">Direct to Community</h3>
+              <Handshake className="w-6 h-6 text-[#fef08a]" />
+              <h3 className="font-bold text-white text-sm uppercase">CUSTOMER FIRST</h3>
               <p className="text-xs text-zinc-400 leading-relaxed">
-                Transparent pricing, direct WhatsApp customer care, and quick dispatch.
+                Transparent pricing, personal assistance and convenient ordering.
               </p>
             </div>
           </div>

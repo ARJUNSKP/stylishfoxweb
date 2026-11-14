@@ -1,7 +1,7 @@
 import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ShieldCheck, Truck, RotateCcw, MessageCircle } from 'lucide-react';
+import { ShieldCheck, Truck, RotateCcw, MessageCircle, Shirt } from 'lucide-react';
 
 export default function Footer() {
   return (
@@ -67,29 +67,38 @@ export default function Footer() {
         <div className="space-y-4">
           <h4 className="text-white font-bold tracking-wider">WHY STYLISH FOX</h4>
           <p className="text-xs text-zinc-400 leading-relaxed">
-            Engineered for uncompromising everyday comfort and heavyweight aesthetics.
+            Thoughtfully selected fabrics. Contemporary styles. Comfort for every occasion.
           </p>
           <div className="space-y-3 pt-1">
             <div className="flex items-start gap-2.5">
               <ShieldCheck className="w-4 h-4 text-[#fef08a] shrink-0 mt-0.5" />
               <div>
-                <p className="text-xs font-semibold text-white">100% Combed Cotton</p>
-                <p className="text-[11px] text-zinc-400">240+ GSM pre-shrunk heavyweight fabric</p>
+                <p className="text-xs font-semibold text-white">Quality-Selected Fabrics</p>
+                <p className="text-[11px] text-zinc-400">Carefully sourced cotton, rayon and blended fabrics.</p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-2.5">
+              <Shirt className="w-4 h-4 text-[#fef08a] shrink-0 mt-0.5" />
+              <div>
+                <p className="text-xs font-semibold text-white">Styles for Every Occasion</p>
+                <p className="text-[11px] text-zinc-400">From everyday essentials to distinctive seasonal collections.</p>
               </div>
             </div>
 
             <div className="flex items-start gap-2.5">
               <Truck className="w-4 h-4 text-[#fef08a] shrink-0 mt-0.5" />
               <div>
-                <p className="text-xs font-semibold text-white">Express Delivery</p>
-                <p className="text-[11px] text-zinc-400">Fast doorstep shipping across India</p>
+                <p className="text-xs font-semibold text-white">Delivery Across India</p>
+                <p className="text-[11px] text-zinc-400">Convenient doorstep delivery to your location.</p>
               </div>
             </div>
+
             <div className="flex items-start gap-2.5">
               <MessageCircle className="w-4 h-4 text-[#fef08a] shrink-0 mt-0.5" />
               <div>
-                <p className="text-xs font-semibold text-white">WhatsApp Assistance</p>
-                <p className="text-[11px] text-zinc-400">Instant order queries and direct support</p>
+                <p className="text-xs font-semibold text-white">Personalised WhatsApp Support</p>
+                <p className="text-[11px] text-zinc-400">Easy ordering, product enquiries and customer assistance.</p>
               </div>
             </div>
           </div>
