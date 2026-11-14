@@ -338,60 +338,94 @@ export async function fetchProductById(
   const onlyPublished = !options?.includeUnpublished;
   const publishedParam = onlyPublished ? '?publishedOnly=true' : '';
 
-  try {
-    const res = await fetch(`${API_BASE_URL}/products/${idOrSlug}${publishedParam}`, {
-      next: { revalidate: 30 },
-    });
+  const cacheKey = `product:${idOrSlug}:${onlyPublished}`;
+  const isBrowser = typeof window !== 'undefined';
 
-    if (res.ok) {
-      const json = await res.json();
-      if (json.success && json.data) {
-        const prod = transformBackendProduct(json.data, 0, { onlyPublished });
-        if (onlyPublished && prod.variants && prod.variants.length === 0) {
-          return null;
+  if (isBrowser) {
+    const cached = apiCache.get(cacheKey);
+    if (cached && performance.now() - cached.timestamp < CACHE_TTL_MS) {
+      return cached.data;
+    }
+    if (inFlightRequests.has(cacheKey)) {
+      return inFlightRequests.get(cacheKey)!;
+    }
+  }
+
+  const fetchPromise = (async () => {
+    try {
+      // 1. If it looks like a slug (not a UUID and not numeric), check /slug/ endpoint first
+      const isSlugFormat = typeof idOrSlug === 'string' && !/^[0-9a-fA-F-]{36}$/.test(idOrSlug) && !/^\d+$/.test(idOrSlug);
+
+      if (isSlugFormat) {
+        const slugRes = await fetch(`${API_BASE_URL}/products/slug/${idOrSlug}${publishedParam}`);
+        if (slugRes.ok) {
+          const json = await slugRes.json();
+          if (json.success && json.data) {
+            const prod = transformBackendProduct(json.data, 0, { onlyPublished });
+            if (isBrowser) apiCache.set(cacheKey, { data: prod, timestamp: performance.now() });
+            return prod;
+          }
         }
-        return prod;
+      }
+
+      // 2. Otherwise fetch by ID
+      const res = await fetch(`${API_BASE_URL}/products/${idOrSlug}${publishedParam}`);
+
+      if (res.ok) {
+        const json = await res.json();
+        if (json.success && json.data) {
+          const prod = transformBackendProduct(json.data, 0, { onlyPublished });
+          if (isBrowser) apiCache.set(cacheKey, { data: prod, timestamp: performance.now() });
+          return prod;
+        }
+      }
+
+      // 3. Fallback to slug if ID returned 404 and wasn't already tried
+      if (!isSlugFormat) {
+        const slugRes = await fetch(`${API_BASE_URL}/products/slug/${idOrSlug}${publishedParam}`);
+
+        if (slugRes.ok) {
+          const json = await slugRes.json();
+          if (json.success && json.data) {
+            const prod = transformBackendProduct(json.data, 0, { onlyPublished });
+            if (isBrowser) apiCache.set(cacheKey, { data: prod, timestamp: performance.now() });
+            return prod;
+          }
+        }
+      }
+    } catch (err) {
+      console.warn(`[StyleFoxweb] Error fetching product ${idOrSlug} from backend:`, err);
+    } finally {
+      if (isBrowser) {
+        inFlightRequests.delete(cacheKey);
       }
     }
 
-    // Try slug endpoint if id endpoint was 404
-    const slugRes = await fetch(`${API_BASE_URL}/products/slug/${idOrSlug}${publishedParam}`, {
-      next: { revalidate: 30 },
-    });
+    // Fallback to static mock data
+    const exactMatch = productsData.find(
+      (p) => String(p.id) === String(idOrSlug) || (p.slug && p.slug === String(idOrSlug))
+    );
+    if (exactMatch) return exactMatch;
 
-    if (slugRes.ok) {
-      const json = await slugRes.json();
-      if (json.success && json.data) {
-        const prod = transformBackendProduct(json.data, 0, { onlyPublished });
-        if (onlyPublished && prod.variants && prod.variants.length === 0) {
-          return null;
-        }
-        return prod;
-      }
+    const numericId = typeof idOrSlug === 'number' ? idOrSlug : (/^\d+$/.test(String(idOrSlug)) ? parseInt(idOrSlug, 10) : NaN);
+    if (!isNaN(numericId)) {
+      const found = productsData.find((p) => p.id === numericId);
+      if (found) return found;
     }
-  } catch (err) {
-    console.warn(`[StyleFoxweb] Error fetching product ${idOrSlug} from backend:`, err);
+
+    const bySlugOrName = productsData.find(
+      (p) =>
+        p.name.toLowerCase().replace(/\s+/g, '-') ===
+        String(idOrSlug).toLowerCase()
+    );
+
+    return bySlugOrName || null;
+  })();
+
+  if (isBrowser) {
+    inFlightRequests.set(cacheKey, fetchPromise);
   }
-
-  // Fallback to static mock data
-  const exactMatch = productsData.find(
-    (p) => String(p.id) === String(idOrSlug) || (p.slug && p.slug === String(idOrSlug))
-  );
-  if (exactMatch) return exactMatch;
-
-  const numericId = typeof idOrSlug === 'number' ? idOrSlug : (/^\d+$/.test(String(idOrSlug)) ? parseInt(idOrSlug, 10) : NaN);
-  if (!isNaN(numericId)) {
-    const found = productsData.find((p) => p.id === numericId);
-    if (found) return found;
-  }
-
-  const bySlugOrName = productsData.find(
-    (p) =>
-      p.name.toLowerCase().replace(/\s+/g, '-') ===
-      String(idOrSlug).toLowerCase()
-  );
-
-  return bySlugOrName || null;
+  return fetchPromise;
 }
 
 /**

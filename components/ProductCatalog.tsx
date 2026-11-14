@@ -117,7 +117,7 @@ function sortProducts(items: Product[], sort: string): Product[] {
 
 export default function ProductCatalog({ initialProducts }: ProductCatalogProps) {
   const [allProducts, setAllProducts] = useState<Product[]>(() =>
-    initialProducts && initialProducts.length > 0 ? initialProducts : getAllProducts()
+    initialProducts && initialProducts.length > 0 ? initialProducts : []
   );
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
@@ -130,15 +130,26 @@ export default function ProductCatalog({ initialProducts }: ProductCatalogProps)
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const observerTargetRef = useRef<HTMLDivElement | null>(null);
 
-  // Only fetch on client if initialProducts was not provided by SSR or is empty
+  // Single fetch on mount if products not provided
   useEffect(() => {
-    if (initialProducts && initialProducts.length > 0) return;
+    if (initialProducts && initialProducts.length > 0) {
+      setAllProducts(initialProducts);
+      return;
+    }
 
+    let isMounted = true;
     fetchProducts({ limit: 100 }).then((data) => {
+      if (!isMounted) return;
       if (data && data.length > 0) {
         setAllProducts(data);
+      } else {
+        setAllProducts(getAllProducts());
       }
     });
+
+    return () => {
+      isMounted = false;
+    };
   }, [initialProducts]);
 
   // Compute filtered & sorted products
