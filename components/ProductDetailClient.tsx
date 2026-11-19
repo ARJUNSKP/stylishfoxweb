@@ -922,12 +922,14 @@ export default function ProductDetailClient({
             <div className="flex flex-col items-center justify-center gap-1 p-1.5 sm:p-2 border-r border-zinc-800/80">
               <Truck className="w-4 sm:w-5 h-4 sm:h-5 text-[#fef08a]" />
               <span className="text-[10px] sm:text-[11px] font-bold text-white">Free Express</span>
-              <span className="text-[9px] sm:text-[10px] text-zinc-400">Over ₹1,999</span>
+              <span className="text-[9px] sm:text-[10px] text-zinc-400">
+                Over ₹{(Number(settings?.freeShippingThreshold) || 1999).toLocaleString()}
+              </span>
             </div>
             <div className="flex flex-col items-center justify-center gap-1 p-1.5 sm:p-2">
               <ShieldCheck className="w-4 sm:w-5 h-4 sm:h-5 text-[#fef08a]" />
               <span className="text-[10px] sm:text-[11px] font-bold text-white">100% Genuine</span>
-              <span className="text-[9px] sm:text-[10px] text-zinc-400">Combed Cotton</span>
+              <span className="text-[9px] sm:text-[10px] text-zinc-400">Quality Verified</span>
             </div>
           </div>
 
@@ -959,13 +961,13 @@ export default function ProductDetailClient({
               </ul>
             </div>
 
-            {/* Fabric & Care Specs */}
+            {/* Service & Security Guarantee */}
             <div className="pt-2 border-t border-zinc-800/80">
               <h3 className="text-[11px] sm:text-xs uppercase font-extrabold text-zinc-300 tracking-wider mb-1.5 sm:mb-2">
-                Fabric & Care
+                Service &amp; Security Guarantee
               </h3>
               <p className="text-xs text-zinc-400 leading-relaxed">
-                100% Super-combed heavyweight organic cotton (240 GSM). Bio-washed for ultimate softness and zero shrinkage. Machine wash cold inside-out with like colors. Do not iron directly on prints.
+                100% verified authentic product with strict quality inspection prior to dispatch. End-to-end encrypted order processing, verified payment protection, and dedicated WhatsApp support for order tracking and assistance.
               </p>
             </div>
 
@@ -975,7 +977,7 @@ export default function ProductDetailClient({
                 Shipping & Returns
               </h3>
               <p className="text-xs text-zinc-400 leading-relaxed">
-                Dispatched within 24 hours. Free express shipping across India on orders above ₹{(Number(settings?.freeShippingThreshold) || 2000).toLocaleString()}. Easy 7-day doorstep size replacement and exchanges available.
+                Dispatched within 24 hours. Free express shipping across India on orders above ₹{(Number(settings?.freeShippingThreshold) || 2000).toLocaleString()}. Easy 7-day doorstep size.
               </p>
             </div>
           </div>

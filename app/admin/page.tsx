@@ -80,6 +80,7 @@ export interface VariantRowItem {
   name: string;
   tagline: string;
   categoryName: string;
+  features?: string[];
   colorName?: string;
   colorHex?: string;
   sizeCode?: string;
@@ -456,6 +457,8 @@ export default function AdminDashboardPage() {
     productTagline: string;
     categoryName: string;
     productImage: string;
+    features: string[];
+    featureInput: string;
     colorId: string;
     sizeId: string;
     price: string;
@@ -474,6 +477,8 @@ export default function AdminDashboardPage() {
     productTagline: '',
     categoryName: '',
     productImage: '',
+    features: [],
+    featureInput: '',
     colorId: '',
     sizeId: '',
     price: '',
@@ -694,6 +699,8 @@ export default function AdminDashboardPage() {
       productTagline: p.tagline || row.tagline || 'Apparel Item',
       categoryName: row.categoryName || 'General',
       productImage: row.image || '',
+      features: Array.isArray(p.features) ? [...p.features] : [],
+      featureInput: '',
       colorId,
       sizeId,
       price: row.price !== undefined && !isNaN(row.price) ? String(row.price) : '',
@@ -712,6 +719,27 @@ export default function AdminDashboardPage() {
   };
 
   // Dedicated variant images handlers
+  const handleAddVariantFeature = () => {
+    const feat = variantForm.featureInput.trim();
+    if (!feat) return;
+    if (!variantForm.features.includes(feat)) {
+      setVariantForm((prev) => ({
+        ...prev,
+        features: [...prev.features, feat],
+        featureInput: '',
+      }));
+    } else {
+      setVariantForm((prev) => ({ ...prev, featureInput: '' }));
+    }
+  };
+
+  const handleRemoveVariantFeature = (indexToRemove: number) => {
+    setVariantForm((prev) => ({
+      ...prev,
+      features: prev.features.filter((_, idx) => idx !== indexToRemove),
+    }));
+  };
+
   const handleAddVariantFormImage = (e?: React.MouseEvent | React.KeyboardEvent) => {
     if (e) e.preventDefault();
     const url = variantForm.imageInput.trim();
@@ -885,6 +913,17 @@ export default function AdminDashboardPage() {
         if (!res.ok) {
           throw new Error(res.data?.message || 'Failed to create variant');
         }
+      }
+
+      // If user modified features, also update the product features
+      const finalVariantFeatures = [...variantForm.features];
+      if (variantForm.featureInput.trim() && !finalVariantFeatures.includes(variantForm.featureInput.trim())) {
+        finalVariantFeatures.push(variantForm.featureInput.trim());
+      }
+      if (variantForm.productId) {
+        await updateAdminProduct(authToken, variantForm.productId, {
+          features: finalVariantFeatures,
+        });
       }
 
       // Cleanup local blob preview URLs
@@ -2158,6 +2197,7 @@ export default function AdminDashboardPage() {
             name: p.name,
             tagline: p.tagline || 'Streetwear Apparel',
             categoryName: pCategoryName,
+            features: Array.isArray(p.features) ? p.features : [],
             colorName: col?.name,
             colorHex: col?.hexCode,
             sizeCode: sz?.code || sz?.name,
@@ -2202,6 +2242,7 @@ export default function AdminDashboardPage() {
           name: p.name,
           tagline: p.tagline || 'Streetwear Apparel',
           categoryName: pCategoryName,
+          features: Array.isArray(p.features) ? p.features : [],
           colorName: p.colors?.[0]?.name,
           colorHex: p.colors?.[0]?.hex,
           sizeCode: p.sizes?.[0],
@@ -2714,6 +2755,31 @@ export default function AdminDashboardPage() {
                                   </span>
                                 )}
                               </div>
+                              {row.features && row.features.length > 0 && (
+                                <div className="flex items-center gap-1 mt-1 flex-wrap">
+                                  <span className="text-[9px] text-[#fef08a] font-bold uppercase tracking-wider font-mono">
+                                    {row.features.length} feature{row.features.length === 1 ? '' : 's'}:
+                                  </span>
+                                  {row.features.slice(0, 2).map((f, fIdx) => (
+                                    <span
+                                      key={fIdx}
+                                      className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-zinc-900/90 border border-zinc-800 text-[10px] text-zinc-300 max-w-[150px] truncate"
+                                      title={f}
+                                    >
+                                      <span className="w-1 h-1 rounded-full bg-[#fef08a] shrink-0" />
+                                      <span className="truncate">{f}</span>
+                                    </span>
+                                  ))}
+                                  {row.features.length > 2 && (
+                                    <span
+                                      className="text-[9px] text-zinc-400 px-1 py-0.2 rounded bg-zinc-900 border border-zinc-800"
+                                      title={row.features.slice(2).join(', ')}
+                                    >
+                                      +{row.features.length - 2} more
+                                    </span>
+                                  )}
+                                </div>
+                              )}
                             </div>
                           </div>
                         </td>
@@ -3916,6 +3982,63 @@ export default function AdminDashboardPage() {
                       SKU is a fixed inventory tracking code and is not editable.
                     </p>
                   </div>
+                </div>
+
+                {/* Features (Array) */}
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="block text-[11px] font-bold text-zinc-300 uppercase tracking-wider">
+                      FEATURES (ARRAY) <span className="text-red-400">*</span>
+                    </label>
+                    <span className="text-[10px] text-zinc-500 font-mono">
+                      {variantForm.features.length} feature{variantForm.features.length === 1 ? '' : 's'} added
+                    </span>
+                  </div>
+
+                  <div className="flex gap-2 mb-2">
+                    <input
+                      type="text"
+                      placeholder="e.g. 100% Ultra-combed compact cotton (Press Enter to add)"
+                      value={variantForm.featureInput}
+                      onChange={(e) => setVariantForm({ ...variantForm, featureInput: e.target.value })}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          handleAddVariantFeature();
+                        }
+                      }}
+                      className="flex-1 px-3.5 py-2.5 bg-zinc-900 border border-zinc-800 rounded-xl text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-[#fef08a]"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleAddVariantFeature}
+                      className="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-white border border-zinc-700 transition-colors cursor-pointer shrink-0"
+                    >
+                      + Add
+                    </button>
+                  </div>
+
+                  {/* Features list tags */}
+                  {variantForm.features.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 p-2 bg-zinc-950/70 border border-zinc-800 rounded-xl max-h-32 overflow-y-auto">
+                      {variantForm.features.map((feat, idx) => (
+                        <span
+                          key={idx}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-700/60 text-xs text-zinc-200"
+                        >
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#fef08a]" />
+                          <span className="line-clamp-1">{feat}</span>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveVariantFeature(idx)}
+                            className="text-zinc-400 hover:text-red-400 p-0.5 cursor-pointer ml-0.5"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 {/* Variant Images (Direct File Upload to Cloudflare R2, max 5MB) */}
