@@ -28,7 +28,13 @@ export default function Hero() {
 
   const bannerImages =
     carouselData && carouselData.images && carouselData.images.length > 0
-      ? carouselData.images.map((img) => formatProductImageUrl(img))
+      ? Array.from(
+          new Set(
+            carouselData.images
+              .map((img) => formatProductImageUrl(img))
+              .filter(Boolean)
+          )
+        )
       : [];
 
   useEffect(() => {
@@ -83,13 +89,15 @@ export default function Hero() {
     <section className="relative w-full h-[50vh] md:h-[70vh] bg-black flex items-center justify-center overflow-hidden group">
       {/* Carousel Images */}
       {bannerImages.map((src, index) => (
-        <div 
-          key={`${src}-${index}`}
+        <div
+          key={src}
           className={`absolute inset-0 w-full h-full transition-opacity duration-1000 ease-in-out ${index === currentIndex ? 'opacity-100 z-10' : 'opacity-0 z-0'}`}
         >
-          <div 
-            className="w-full h-full bg-cover md:bg-[center_top_-4rem] bg-center transition-transform duration-10000 ease-linear"
-            style={{ backgroundImage: `url('${src}')` }}
+          <img
+            src={src}
+            alt={carouselData?.title ? `${carouselData.title} - Slide ${index + 1}` : `Banner ${index + 1}`}
+            draggable={false}
+            className="w-full h-full object-cover object-center select-none"
           />
         </div>
       ))}
