@@ -53,15 +53,20 @@ export default function Header() {
       
       {/* Center: Logo */}
       <div className="flex items-center justify-center w-1/3">
-        <Link href="/" className="relative h-9 sm:h-12 w-28 sm:w-36 md:w-40 block">
-          <Image 
-            src="/logo.png" 
-            alt="Stylish Fox" 
-            fill
-            sizes="(max-width: 640px) 112px, 160px"
-            className="object-contain"
-            priority
-          />
+        <Link href="/" className="flex flex-col items-center justify-center">
+          <div className="relative h-7 sm:h-10 w-28 sm:w-36 md:w-40">
+            <Image 
+              src="/logo.png" 
+              alt="Stylish Fox" 
+              fill
+              sizes="(max-width: 640px) 112px, 160px"
+              className="object-contain"
+              priority
+            />
+          </div>
+          <span className="text-[9px] sm:text-[10px] font-medium tracking-[0.16em] uppercase text-[#fef08a]/90 text-center whitespace-nowrap mt-0.5 leading-none">
+            Art You Can Wear
+          </span>
         </Link>
       </div>
       

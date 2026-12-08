@@ -263,7 +263,7 @@ export default function ProductCatalog({ initialProducts }: ProductCatalogProps)
 
           {/* Search Result Counter or Trending Tags */}
           <div className="w-full flex items-center justify-between flex-wrap gap-2 mt-3 px-2 text-xs">
-            {searchQuery ? (
+            {/* {searchQuery ? (
               <div className="flex items-center justify-between w-full">
                 <span className="text-zinc-400">
                   Showing <strong className="text-white">{displayedProducts.length}</strong>{' '}
@@ -278,8 +278,8 @@ export default function ProductCatalog({ initialProducts }: ProductCatalogProps)
                   Clear Search
                 </button>
               </div>
-            ) : (
-              <div className="flex items-center gap-2 flex-wrap text-zinc-500 w-full justify-center">
+            ) : ( */}
+              {/* <div className="flex items-center gap-2 flex-wrap text-zinc-500 w-full justify-center">
                 <span className="text-[11px] uppercase tracking-wider font-semibold text-zinc-400">
                   Trending:
                 </span>
@@ -296,7 +296,7 @@ export default function ProductCatalog({ initialProducts }: ProductCatalogProps)
                   )
                 )}
               </div>
-            )}
+            )} */}
           </div>
         </div>
       </section>
