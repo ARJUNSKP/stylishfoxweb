@@ -23,7 +23,7 @@ interface TeamMember {
 const teamMembers: TeamMember[] = [
   {
     initials: 'JJ',
-    name: 'JOSEPH AANU',
+    name: 'Josey joseph',
     role: 'CO-FOUNDER',
     headline: 'Fabric Selection, Marketing & Customer Experience',
     description: 'Bringing a passion for fashion into fabric selection, brand marketing and building meaningful customer relationships.',
