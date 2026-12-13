@@ -2,10 +2,17 @@
 
 import React, { useSyncExternalStore } from 'react';
 import { User, ShoppingBag, ShieldCheck } from 'lucide-react';
+import { Playfair_Display } from 'next/font/google';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useCart } from '@/context/CartContext';
 import { useProfile } from '@/context/ProfileContext';
+
+const taglineFont = Playfair_Display({
+  subsets: ['latin'],
+  weight: ['500', '600'],
+  style: ['italic'],
+});
 
 const emptySubscribe = () => () => {};
 
@@ -64,7 +71,9 @@ export default function Header() {
               priority
             />
           </div>
-          <span className="text-[9px] sm:text-[10px] font-medium tracking-[0.16em] uppercase text-[#fef08a]/90 text-center whitespace-nowrap mt-0.5 leading-none">
+          <span
+            className={`${taglineFont.className} text-[11px] sm:text-xs font-medium tracking-[0.12em] text-[#fef08a]/90 text-center whitespace-nowrap mt-0.5 leading-none`}
+          >
             Art You Can Wear
           </span>
         </Link>
